@@ -1,0 +1,146 @@
+{
+  "theme": "Light",
+  "archetype": "4 (Swiss & High-Contrast)",
+  "design_philosophy": "Enterprise SaaS doesn't have to be visually exhausting. We are adopting an 'Architecture Studio' precision theme—structural greys, clean white surfaces, and striking Cobalt Blue accents. Data density is managed through 'Control Room' mobile patterns: single-column prioritized cards, progressive disclosure, and distinct 1px structural borders instead of muddy shadows.",
+  "colors": {
+    "background": {
+      "default": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "surface_muted": "#F1F5F9"
+    },
+    "primary": {
+      "default": "#2563EB",
+      "hover": "#1D4ED8",
+      "light": "#DBEAFE"
+    },
+    "text": {
+      "primary": "#0F172A",
+      "secondary": "#475569",
+      "tertiary": "#94A3B8",
+      "inverse": "#FFFFFF"
+    },
+    "border": {
+      "default": "#E2E8F0",
+      "focus": "#2563EB"
+    },
+    "status": {
+      "success_bg": "#D1FAE5",
+      "success_text": "#065F46",
+      "warning_bg": "#FEF3C7",
+      "warning_text": "#92400E",
+      "danger_bg": "#FEE2E2",
+      "danger_text": "#991B1B"
+    }
+  },
+  "typography": {
+    "font_family": {
+      "heading": "Cabinet Grotesk, Plus Jakarta Sans, or System (Weight: 700/800)",
+      "body": "Satoshi, Plus Jakarta Sans, or System (Weight: 400/500)",
+      "mono": "IBM Plex Mono or Space Mono (For times, codes, and data)"
+    },
+    "hierarchy": {
+      "h1": "text-4xl tracking-tight font-bold text-slate-900",
+      "h2": "text-2xl tracking-tight font-bold text-slate-900",
+      "h3": "text-xl font-semibold text-slate-800",
+      "body": "text-base text-slate-600 leading-relaxed",
+      "caption": "text-sm text-slate-500",
+      "overline": "text-xs font-bold tracking-[0.2em] text-slate-400 uppercase"
+    }
+  },
+  "spacing_and_layout": {
+    "screen_padding": "p-6",
+    "card_gap": "gap-4",
+    "section_gap": "gap-8",
+    "border_radius": {
+      "sm": "rounded-md",
+      "md": "rounded-xl",
+      "lg": "rounded-2xl",
+      "full": "rounded-full"
+    },
+    "layout_rules": [
+      "Mobile First: Use single-column stacked cards for dashboards.",
+      "No muddy shadows: Rely on 'border border-slate-200' and solid white backgrounds for cards.",
+      "Optical Alignment: Ensure icon and text paddings visually balance inside buttons.",
+      "Safe Areas: Always use SafeAreaView for the main app containers."
+    ]
+  },
+  "components": {
+    "bottom_tabs": {
+      "style": "bg-white border-t border-slate-200 py-2",
+      "active_tint": "#2563EB",
+      "inactive_tint": "#94A3B8",
+      "items": ["Home", "Rooms", "Bookings", "Analytics", "Profile"]
+    },
+    "room_card": {
+      "layout": "flex-row bg-white border border-slate-200 rounded-2xl overflow-hidden",
+      "image_container": "w-1/3 h-32",
+      "content": "w-2/3 p-4 flex-col justify-between",
+      "title": "text-lg font-bold text-slate-900",
+      "metadata": "flex-row gap-2 items-center text-sm text-slate-500"
+    },
+    "time_slot_picker": {
+      "container": "flex-row flex-wrap gap-2 mt-2",
+      "slot_available": "px-4 py-2 rounded-lg border border-slate-200 bg-white",
+      "slot_selected": "px-4 py-2 rounded-lg border-2 border-blue-600 bg-blue-50",
+      "slot_unavailable": "px-4 py-2 rounded-lg border border-slate-100 bg-slate-50 opacity-50"
+    },
+    "status_badge": {
+      "base": "px-2.5 py-0.5 rounded-full flex-row items-center",
+      "text": "text-xs font-medium"
+    },
+    "qr_checkin": {
+      "container": "flex-1 bg-slate-900 justify-center items-center p-6",
+      "viewfinder": "w-72 h-72 border-2 border-blue-500 rounded-3xl relative",
+      "instruction": "text-white text-lg font-medium mt-8 text-center"
+    },
+    "analytics_card": {
+      "container": "bg-white p-5 rounded-2xl border border-slate-200 flex-1",
+      "value": "text-3xl font-bold text-slate-900 tracking-tight",
+      "label": "text-sm text-slate-500 mt-1 font-medium"
+    },
+    "buttons": {
+      "primary": "bg-blue-600 py-4 px-6 rounded-xl items-center justify-center active:bg-blue-700",
+      "primary_text": "text-white text-base font-bold",
+      "secondary": "bg-slate-100 py-4 px-6 rounded-xl items-center justify-center active:bg-slate-200",
+      "secondary_text": "text-slate-900 text-base font-semibold"
+    }
+  },
+  "media": {
+    "images": {
+      "meeting_room_1": {
+        "url": "https://images.unsplash.com/photo-1766802981801-4b4a9a1d8f1c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBnbGFzcyUyMG1lZXRpbmclMjByb29tJTIwb2ZmaWNlfGVufDB8fHx8MTc3ODU5MTQ2OHww&ixlib=rb-4.1.0&q=85",
+        "description": "Modern glass conference room with long wooden table"
+      },
+      "meeting_room_2": {
+        "url": "https://images.pexels.com/photos/260689/pexels-photo-260689.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Sleek, minimalist conference room with glass walls"
+      },
+      "desk_1": {
+        "url": "https://images.unsplash.com/photo-1644337540803-2b2fb3cebf12?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTJ8MHwxfHNlYXJjaHwxfHxtaW5pbWFsaXN0JTIwb2ZmaWNlJTIwZGVzayUyMHdvcmtzcGFjZXxlbnwwfHx8fDE3Nzg1OTE0Njd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Minimalist desk with laptop and lamp"
+      },
+      "desk_2": {
+        "url": "https://images.pexels.com/photos/4006123/pexels-photo-4006123.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Elegant minimalist workspace on black desk"
+      },
+      "user_profile_1": {
+        "url": "https://images.unsplash.com/photo-1581065178047-8ee15951ede6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwzfHxidXNpbmVzcyUyMHByb2Zlc3Npb25hbCUyMHBvcnRyYWl0fGVufDB8fHx8MTc3ODU5MTQ2N3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Professional woman in black blazer smiling"
+      },
+      "user_profile_2": {
+        "url": "https://images.pexels.com/photos/17582358/pexels-photo-17582358.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Confident businessman in blue suit"
+      }
+    }
+  },
+  "instructions_to_main_agent": [
+    "TECH STACK: You are building an Expo React Native mobile app (frontend) and FastAPI (backend). Assume the use of NativeWind (Tailwind for React Native) for styling `.js` files.",
+    "NAVIGATION: Implement a BottomTabNavigator with 5 tabs: Home, Rooms, Bookings, Analytics, Profile. Use lucide-react-native icons.",
+    "TESTING: Add `data-testid` to all interactive elements (buttons, inputs, tab items). E.g., `data-testid='login-submit-button'`.",
+    "STYLING: Strictly follow the `spacing_and_layout` section. Do not use complex shadows; rely on `border-slate-200` to separate cards. This is crucial for the Swiss/High-Contrast aesthetic.",
+    "AI COMPONENT: For the AI room recommendation screen, use a chat-like interface with 'bot' bubbles using the light blue background (#DBEAFE).",
+    "QR SCANNER: Use `expo-camera` or `react-native-vision-camera`. The scanner UI should have a dark overlay with a transparent, bordered cut-out (viewfinder) in the center.",
+    "NO PLACEHOLDERS: Use the explicit URLs from the `media.images` object for room thumbnails and user avatars. Do not use dummyimage.com or generic placeholders.",
+    "COMPONENTS: Avoid rigid external UI kits if they break the Tailwind configuration. Build custom touchable components using the provided `components` design specs."
+  ]
+}
