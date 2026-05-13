@@ -24,7 +24,7 @@ export interface User {
   user_id: string;
   email: string;
   name: string;
-  role: 'employee' | 'hr' | 'admin';
+  role: 'admin' | 'user';
   picture?: string | null;
   auth_provider: string;
 }

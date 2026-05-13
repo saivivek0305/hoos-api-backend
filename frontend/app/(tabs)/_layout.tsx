@@ -21,7 +21,7 @@ export default function TabsLayout() {
     );
   }
 
-  const isStaff = user.role === 'admin' || user.role === 'hr';
+  const isStaff = user.role === 'admin';
 
   return (
     <Tabs

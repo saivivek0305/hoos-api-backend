@@ -21,7 +21,7 @@ export default function Bookings() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const isStaff = user?.role === 'admin' || user?.role === 'hr';
+  const isStaff = user?.role === 'admin';
 
   const load = useCallback(async () => {
     try {

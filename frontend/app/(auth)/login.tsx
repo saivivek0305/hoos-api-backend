@@ -92,10 +92,9 @@ export default function Login() {
     setLoading(false);
   }
 
-  function fillDemo(role: 'admin' | 'hr' | 'employee') {
+  function fillDemo(role: 'admin' | 'customer') {
     if (role === 'admin') { setEmail('admin@hoos.com'); setPassword('admin123'); }
-    else if (role === 'hr') { setEmail('hr@hoos.com'); setPassword('hr123456'); }
-    else { setEmail('employee@hoos.com'); setPassword('emp12345'); }
+    else { setEmail('customer@hoos.com'); setPassword('customer123'); }
   }
 
   return (
@@ -170,8 +169,7 @@ export default function Login() {
             <Text style={styles.demoTitle}>Quick demo</Text>
             <View style={styles.demoRow}>
               <TouchableOpacity testID="demo-admin" style={styles.demoChip} onPress={() => fillDemo('admin')}><Text style={styles.demoChipText}>Admin</Text></TouchableOpacity>
-              <TouchableOpacity testID="demo-hr" style={styles.demoChip} onPress={() => fillDemo('hr')}><Text style={styles.demoChipText}>HR</Text></TouchableOpacity>
-              <TouchableOpacity testID="demo-employee" style={styles.demoChip} onPress={() => fillDemo('employee')}><Text style={styles.demoChipText}>Employee</Text></TouchableOpacity>
+              <TouchableOpacity testID="demo-customer" style={styles.demoChip} onPress={() => fillDemo('customer')}><Text style={styles.demoChipText}>Customer</Text></TouchableOpacity>
             </View>
           </View>
         </ScrollView>

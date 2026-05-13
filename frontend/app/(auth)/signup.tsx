@@ -9,19 +9,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../src/auth';
 import { colors } from '../../src/theme';
 
-const ROLES = [
-  { key: 'employee', label: 'Employee', icon: 'person' as const },
-  { key: 'hr', label: 'HR', icon: 'people' as const },
-  { key: 'admin', label: 'Admin', icon: 'shield-checkmark' as const },
-];
-
 export default function Signup() {
   const { register } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('employee');
   const [loading, setLoading] = useState(false);
 
   async function doRegister() {
@@ -35,7 +28,7 @@ export default function Signup() {
     }
     setLoading(true);
     try {
-      await register(email.trim(), password, name.trim(), role);
+      await register(email.trim(), password, name.trim(), 'user');
       router.replace('/(tabs)');
     } catch (e: any) {
       Alert.alert('Signup failed', e.message);
@@ -52,7 +45,7 @@ export default function Signup() {
           </TouchableOpacity>
 
           <Text style={styles.h1}>Create account</Text>
-          <Text style={styles.sub}>Join your workplace ecosystem</Text>
+          <Text style={styles.sub}>Book coworking spaces by the hour</Text>
 
           <View style={styles.field}>
             <Text style={styles.label}>Full name</Text>
@@ -74,7 +67,7 @@ export default function Signup() {
               keyboardType="email-address"
               value={email}
               onChangeText={setEmail}
-              placeholder="you@company.com"
+              placeholder="you@example.com"
               placeholderTextColor={colors.textTertiary}
             />
           </View>
@@ -89,23 +82,6 @@ export default function Signup() {
               placeholder="At least 6 characters"
               placeholderTextColor={colors.textTertiary}
             />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={styles.label}>Role</Text>
-            <View style={styles.roleRow}>
-              {ROLES.map(r => (
-                <TouchableOpacity
-                  key={r.key}
-                  testID={`signup-role-${r.key}`}
-                  style={[styles.roleBtn, role === r.key && styles.roleBtnActive]}
-                  onPress={() => setRole(r.key)}
-                >
-                  <Ionicons name={r.icon} size={20} color={role === r.key ? colors.primary : colors.textTertiary} />
-                  <Text style={[styles.roleText, role === r.key && { color: colors.primary, fontWeight: '700' }]}>{r.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
           </View>
 
           <TouchableOpacity
@@ -124,6 +100,8 @@ export default function Signup() {
               </Text>
             </TouchableOpacity>
           </Link>
+
+          <Text style={styles.note}>Note: Admin accounts are fixed. Only customers can sign up here.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -139,12 +117,9 @@ const styles = StyleSheet.create({
   field: { marginBottom: 16 },
   label: { fontSize: 13, fontWeight: '600', color: colors.textSecondary, marginBottom: 6 },
   input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 14, fontSize: 15, color: colors.textPrimary },
-  roleRow: { flexDirection: 'row', gap: 8 },
-  roleBtn: { flex: 1, paddingVertical: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', gap: 4 },
-  roleBtnActive: { borderColor: colors.primary, backgroundColor: colors.primaryLight, borderWidth: 2 },
-  roleText: { fontSize: 13, color: colors.textSecondary, fontWeight: '500' },
   primaryBtn: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 12 },
   primaryBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   linkBtn: { alignItems: 'center', marginTop: 20 },
   linkText: { fontSize: 14, color: colors.textSecondary },
+  note: { textAlign: 'center', fontSize: 12, color: colors.textTertiary, marginTop: 24, paddingHorizontal: 24, lineHeight: 18 },
 });

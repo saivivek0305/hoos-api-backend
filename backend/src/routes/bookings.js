@@ -50,7 +50,7 @@ router.post('/', getCurrentUser, async (req, res) => {
 
     await notify(req.user.user_id, `Booking ${status}`, `Your booking for ${room.name} is ${status}.`);
     if (status === 'pending') {
-      const { data: approvers } = await supabase.from('users').select('user_id').in('role', ['admin', 'hr']);
+      const { data: approvers } = await supabase.from('users').select('user_id').eq('role', 'admin');
       for (const a of approvers || []) {
         await notify(a.user_id, 'Approval needed', `${req.user.name} requested ${room.name}.`);
       }
@@ -66,7 +66,7 @@ router.get('/mine', getCurrentUser, async (req, res) => {
   res.json(data);
 });
 
-router.get('/', getCurrentUser, requireRoles('admin', 'hr'), async (req, res) => {
+router.get('/', getCurrentUser, requireRoles('admin'), async (req, res) => {
   let q = supabase.from('bookings').select('*');
   if (req.query.status) q = q.eq('status', req.query.status);
   const { data, error } = await q.order('start_time', { ascending: false }).limit(500);
@@ -77,7 +77,7 @@ router.get('/', getCurrentUser, requireRoles('admin', 'hr'), async (req, res) =>
 router.get('/:id', getCurrentUser, async (req, res) => {
   const { data: b } = await supabase.from('bookings').select('*').eq('booking_id', req.params.id).maybeSingle();
   if (!b) return res.status(404).json({ detail: 'Not found' });
-  if (b.user_id !== req.user.user_id && !['admin', 'hr'].includes(req.user.role)) {
+  if (b.user_id !== req.user.user_id && req.user.role !== 'admin') {
     return res.status(403).json({ detail: 'Forbidden' });
   }
   res.json(b);
@@ -86,14 +86,14 @@ router.get('/:id', getCurrentUser, async (req, res) => {
 router.post('/:id/cancel', getCurrentUser, async (req, res) => {
   const { data: b } = await supabase.from('bookings').select('*').eq('booking_id', req.params.id).maybeSingle();
   if (!b) return res.status(404).json({ detail: 'Not found' });
-  if (b.user_id !== req.user.user_id && !['admin', 'hr'].includes(req.user.role)) {
+  if (b.user_id !== req.user.user_id && req.user.role !== 'admin') {
     return res.status(403).json({ detail: 'Forbidden' });
   }
   await supabase.from('bookings').update({ status: 'cancelled' }).eq('booking_id', req.params.id);
   res.json({ ok: true });
 });
 
-router.post('/:id/approve', getCurrentUser, requireRoles('admin', 'hr'), async (req, res) => {
+router.post('/:id/approve', getCurrentUser, requireRoles('admin'), async (req, res) => {
   const { data: b } = await supabase.from('bookings').select('*').eq('booking_id', req.params.id).maybeSingle();
   if (!b) return res.status(404).json({ detail: 'Not found' });
   await supabase.from('bookings').update({ status: 'approved' }).eq('booking_id', req.params.id);
@@ -101,7 +101,7 @@ router.post('/:id/approve', getCurrentUser, requireRoles('admin', 'hr'), async (
   res.json({ ok: true });
 });
 
-router.post('/:id/reject', getCurrentUser, requireRoles('admin', 'hr'), async (req, res) => {
+router.post('/:id/reject', getCurrentUser, requireRoles('admin'), async (req, res) => {
   const { data: b } = await supabase.from('bookings').select('*').eq('booking_id', req.params.id).maybeSingle();
   if (!b) return res.status(404).json({ detail: 'Not found' });
   await supabase.from('bookings').update({ status: 'rejected' }).eq('booking_id', req.params.id);

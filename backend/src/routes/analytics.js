@@ -4,7 +4,7 @@ const { getCurrentUser, requireRoles } = require('../auth');
 
 const router = express.Router();
 
-router.get('/dashboard', getCurrentUser, requireRoles('admin', 'hr'), async (req, res) => {
+router.get('/dashboard', getCurrentUser, requireRoles('admin'), async (req, res) => {
   try {
     const [rooms, bookings, approved, pending, checkedIn, cancelled] = await Promise.all([
       supabase.from('rooms').select('*', { count: 'exact', head: true }).eq('is_active', true),

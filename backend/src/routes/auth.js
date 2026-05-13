@@ -10,11 +10,17 @@ function newUserId() {
   return 'user_' + crypto.randomBytes(6).toString('hex');
 }
 
+const ROLES = ['user', 'admin'];
+
 router.post('/register', async (req, res) => {
   try {
-    const { email, password, name, role = 'employee' } = req.body || {};
+    const { email, password, name } = req.body || {};
+    let { role } = req.body || {};
     if (!email || !password || !name) return res.status(400).json({ detail: 'Missing fields' });
-    if (!['employee', 'hr', 'admin'].includes(role)) return res.status(400).json({ detail: 'Invalid role' });
+
+    // Public signup is always 'user' (customer). Admin accounts are seeded only.
+    role = 'user';
+    if (!ROLES.includes(role)) return res.status(400).json({ detail: 'Invalid role' });
 
     const emailLower = email.toLowerCase();
     const { data: existing } = await supabase.from('users').select('user_id').eq('email', emailLower).maybeSingle();
@@ -76,7 +82,7 @@ router.post('/google-session', async (req, res) => {
     } else {
       user_id = newUserId();
       await supabase.from('users').insert({
-        user_id, email: emailLower, name, role: 'employee',
+        user_id, email: emailLower, name, role: 'user',
         auth_provider: 'google', picture,
       });
     }
