@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Platform } from 'react-native';
+import { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Pressable, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,18 +9,18 @@ import { colors } from '../../src/theme';
 export default function Profile() {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
 
   async function doLogout() {
-    const confirmed = Platform.OS === 'web'
-      ? window.confirm('Sign out — are you sure?')
-      : await new Promise<boolean>((resolve) => {
-          Alert.alert('Sign out', 'Are you sure?', [
-            { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-            { text: 'Sign out', style: 'destructive', onPress: () => resolve(true) },
-          ]);
-        });
-    if (!confirmed) return;
-    await logout();
+    console.log('[HOOS] doLogout invoked');
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await logout();
+      console.log('[HOOS] logout() resolved');
+    } catch (e) {
+      console.log('[HOOS] logout error', e);
+    }
     router.replace('/(auth)/login');
   }
 
@@ -55,10 +56,16 @@ export default function Profile() {
           )}
         </View>
 
-        <TouchableOpacity testID="profile-logout" style={styles.logoutBtn} onPress={doLogout}>
-          <Ionicons name="log-out-outline" size={20} color={colors.dangerText} />
-          <Text style={styles.logoutText}>Sign out</Text>
-        </TouchableOpacity>
+        <Pressable testID="profile-logout" style={styles.logoutBtn} onPress={doLogout} disabled={signingOut}>
+          {signingOut ? (
+            <ActivityIndicator color={colors.dangerText} />
+          ) : (
+            <View style={styles.logoutInner}>
+              <Ionicons name="log-out-outline" size={20} color={colors.dangerText} />
+              <Text style={styles.logoutText}>Sign out</Text>
+            </View>
+          )}
+        </Pressable>
 
         <Text style={styles.footer}>HOOS v1.0 · Hybrid Office OS</Text>
       </ScrollView>
@@ -81,7 +88,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   rowIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, backgroundColor: colors.dangerBg, borderRadius: 12, marginTop: 8 },
+  logoutBtn: { padding: 16, backgroundColor: colors.dangerBg, borderRadius: 12, marginTop: 8, alignItems: 'center', justifyContent: 'center' },
+  logoutInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   logoutText: { fontSize: 15, fontWeight: '700', color: colors.dangerText },
   footer: { textAlign: 'center', fontSize: 12, color: colors.textTertiary, marginTop: 24 },
 });
