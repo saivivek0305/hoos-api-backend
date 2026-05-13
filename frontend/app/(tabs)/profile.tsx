@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,13 +10,17 @@ export default function Profile() {
   const router = useRouter();
 
   async function doLogout() {
-    Alert.alert('Sign out', 'Are you sure?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: async () => {
-        await logout();
-        router.replace('/(auth)/login');
-      } },
-    ]);
+    const confirmed = Platform.OS === 'web'
+      ? window.confirm('Sign out — are you sure?')
+      : await new Promise<boolean>((resolve) => {
+          Alert.alert('Sign out', 'Are you sure?', [
+            { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+            { text: 'Sign out', style: 'destructive', onPress: () => resolve(true) },
+          ]);
+        });
+    if (!confirmed) return;
+    await logout();
+    router.replace('/(auth)/login');
   }
 
   return (
