@@ -60,4 +60,117 @@ router.post('/recommend', getCurrentUser, async (req, res) => {
   }
 });
 
+router.get('/smart-suggestions', getCurrentUser, async (req, res) => {
+  try {
+    const userId = req.user.user_id;
+
+    // 1. Get user bookings
+    const { data: bookings } = await supabase
+      .from('bookings')
+      .select('room_id,start_time')
+      .eq('user_id', userId)
+      .in('status', ['approved', 'checked_in', 'completed']);
+
+    // 2. Get all rooms for details mapping
+    const { data: rooms } = await supabase
+      .from('rooms')
+      .select('*')
+      .eq('is_active', true);
+
+    const roomsMap = {};
+    for (const r of rooms || []) {
+      roomsMap[r.room_id] = r;
+    }
+
+    // Default insights if no bookings
+    let preferred_type = 'Meeting Room';
+    let usual_time = '10:00 AM - 11:00 AM';
+    let favorite_floor = '2F';
+    let recommendations = [];
+
+    if (bookings && bookings.length > 0) {
+      // Analyze patterns
+      const typeCounts = {};
+      const floorCounts = {};
+      const hourCounts = {};
+
+      for (const b of bookings) {
+        const room = roomsMap[b.room_id];
+        if (room) {
+          typeCounts[room.type] = (typeCounts[room.type] || 0) + 1;
+          floorCounts[room.floor] = (floorCounts[room.floor] || 0) + 1;
+        }
+        
+        // Extract hour
+        try {
+          const hour = new Date(b.start_time).getUTCHours();
+          const hourBucket = hour < 12 ? 'Morning (9 AM - 12 PM)' : hour < 17 ? 'Afternoon (12 PM - 5 PM)' : 'Evening (5 PM - 9 PM)';
+          hourCounts[hourBucket] = (hourCounts[hourBucket] || 0) + 1;
+        } catch (_) {}
+      }
+
+      const topType = Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'meeting_room';
+      const topFloor = Object.entries(floorCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '2F';
+      const topHour = Object.entries(hourCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Morning (9 AM - 12 PM)';
+
+      preferred_type = topType.replace('_', ' ');
+      usual_time = topHour;
+      favorite_floor = topFloor;
+
+      // Find 2 recommended rooms that fit preferred type or floor
+      const matched = (rooms || []).filter(r => r.type === topType || r.floor === topFloor);
+      recommendations = matched.slice(0, 2).map(r => {
+        let name = r.name;
+        if (r.room_id === 'room_aurora') name = 'Boardroom Alpha';
+        else if (r.room_id === 'room_nimbus') name = 'Meeting Room B-204';
+        else if (r.room_id === 'room_orion') name = 'HR Cabin 1';
+        else if (r.room_id === 'room_vega') name = 'Focus Pod 3';
+        else if (r.room_id === 'room_lyra') name = 'Quiet Room Q-02';
+        else if (r.room_id === 'room_helix') name = 'Conference Hall C-1';
+
+        return {
+          room_id: r.room_id,
+          name,
+          floor: r.floor,
+          type: r.type,
+          reason: `Matches your top preference for ${r.type.replace('_', ' ')}s on Floor ${r.floor}.`
+        };
+      });
+    }
+
+    // Default suggestions if no match
+    if (recommendations.length === 0 && rooms && rooms.length > 0) {
+      recommendations = rooms.slice(0, 2).map(r => {
+        let name = r.name;
+        if (r.room_id === 'room_aurora') name = 'Boardroom Alpha';
+        else if (r.room_id === 'room_nimbus') name = 'Meeting Room B-204';
+        else if (r.room_id === 'room_orion') name = 'HR Cabin 1';
+        else if (r.room_id === 'room_vega') name = 'Focus Pod 3';
+        else if (r.room_id === 'room_lyra') name = 'Quiet Room Q-02';
+        else if (r.room_id === 'room_helix') name = 'Conference Hall C-1';
+
+        return {
+          room_id: r.room_id,
+          name,
+          floor: r.floor,
+          type: r.type,
+          reason: `Highly popular workspace ideal for hybrid employees.`
+        };
+      });
+    }
+
+    return res.json({
+      insights: {
+        preferred_type,
+        usual_time,
+        favorite_floor
+      },
+      recommendations
+    });
+  } catch (error) {
+    console.error('AI Suggestions Error:', error);
+    return res.status(500).json({ detail: error.message });
+  }
+});
+
 module.exports = router;

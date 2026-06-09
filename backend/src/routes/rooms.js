@@ -62,15 +62,34 @@ router.post('/', getCurrentUser, requireRoles('admin'), async (req, res) => {
 });
 
 router.put('/:room_id', getCurrentUser, requireRoles('admin'), async (req, res) => {
-  const body = req.body || {};
-  const { data, error } = await supabase.from('rooms').update({
-    name: body.name, type: body.type, capacity: body.capacity, floor: body.floor,
-    office: body.office, amenities: body.amenities, image: body.image,
-    requires_approval: !!body.requires_approval,
-  }).eq('room_id', req.params.room_id).select().maybeSingle();
-  if (error) return res.status(500).json({ detail: error.message });
-  if (!data) return res.status(404).json({ detail: 'Room not found' });
-  res.json(data);
+  try {
+    const body = req.body || {};
+    const updates = {};
+    if (body.name !== undefined) updates.name = body.name;
+    if (body.type !== undefined) updates.type = body.type;
+    if (body.capacity !== undefined) updates.capacity = body.capacity;
+    if (body.floor !== undefined) updates.floor = body.floor;
+    if (body.office !== undefined) updates.office = body.office;
+    if (body.amenities !== undefined) updates.amenities = body.amenities;
+    if (body.image !== undefined) updates.image = body.image;
+    if (body.requires_approval !== undefined) updates.requires_approval = !!body.requires_approval;
+    if (body.is_active !== undefined) updates.is_active = !!body.is_active;
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ detail: 'No update fields provided' });
+    }
+
+    const { data, error } = await supabase.from('rooms')
+      .update(updates)
+      .eq('room_id', req.params.room_id)
+      .select().maybeSingle();
+
+    if (error) return res.status(500).json({ detail: error.message });
+    if (!data) return res.status(404).json({ detail: 'Room not found' });
+    res.json(data);
+  } catch (e) {
+    res.status(500).json({ detail: e.message });
+  }
 });
 
 router.delete('/:room_id', getCurrentUser, requireRoles('admin'), async (req, res) => {

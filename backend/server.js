@@ -4,7 +4,7 @@ const cors = require('cors');
 const { supabase } = require('./src/db');
 const bcrypt = require('bcryptjs');
 
-const PORT = process.env.PORT || 8001;
+const PORT = 5000
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 
 const app = express();
@@ -16,12 +16,13 @@ app.get('/api/', (req, res) => res.json({ message: 'HOOS API (Node + Supabase)',
 app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now() }));
 
 // Routes
-app.use('/api/auth',          require('./src/routes/auth'));
-app.use('/api/rooms',         require('./src/routes/rooms'));
-app.use('/api/bookings',      require('./src/routes/bookings'));
+app.use('/api/auth', require('./src/routes/auth'));
+app.use('/api/rooms', require('./src/routes/rooms'));
+app.use('/api/bookings', require('./src/routes/bookings'));
 app.use('/api/notifications', require('./src/routes/notifications'));
-app.use('/api/analytics',     require('./src/routes/analytics'));
-app.use('/api/ai',            require('./src/routes/ai'));
+app.use('/api/analytics', require('./src/routes/analytics'));
+app.use('/api/ai', require('./src/routes/ai'));
+app.use('/api/payment', require('./src/routes/payment'));
 
 // 404 + error
 app.use((req, res) => res.status(404).json({ detail: 'Not found' }));
@@ -45,8 +46,8 @@ async function migrateRoles() {
 
 async function ensureSeedAccounts() {
   const seeds = [
-    { user_id: 'user_admin01',    email: 'admin@hoos.com',    name: 'Aarav Admin',   role: 'admin', password: 'admin123' },
-    { user_id: 'user_customer01', email: 'customer@hoos.com', name: 'Casey Customer', role: 'user',  password: 'customer123' },
+    { user_id: 'user_admin01', email: 'admin@hoos.com', name: 'Aarav Admin', role: 'admin', password: 'admin123' },
+    { user_id: 'user_customer01', email: 'customer@hoos.com', name: 'Casey Customer', role: 'customer', password: 'customer123' },
   ];
   for (const s of seeds) {
     const { data: u } = await supabase.from('users').select('user_id,password_hash,role').eq('email', s.email).maybeSingle();

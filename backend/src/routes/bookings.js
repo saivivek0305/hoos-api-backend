@@ -48,11 +48,23 @@ router.post('/', getCurrentUser, async (req, res) => {
     const { data, error } = await supabase.from('bookings').insert(booking).select().single();
     if (error) return res.status(500).json({ detail: error.message });
 
-    await notify(req.user.user_id, `Booking ${status}`, `Your booking for ${room.name} is ${status}.`);
-    if (status === 'pending') {
-      const { data: approvers } = await supabase.from('users').select('user_id').eq('role', 'admin');
-      for (const a of approvers || []) {
-        await notify(a.user_id, 'Approval needed', `${req.user.name} requested ${room.name}.`);
+    // Format time slot for notifications
+    const startDt = new Date(start_time);
+    const endDt = new Date(end_time);
+    const dateStr = startDt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    const startStr = startDt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const endStr = endDt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const slotInfo = `${dateStr}, ${startStr} - ${endStr}`;
+
+    await notify(req.user.user_id, `Booking ${status}`, `Your booking for ${room.name} is ${status}. Slot: ${slotInfo}`);
+
+    // Always notify all admins about new bookings with time slot details
+    const { data: approvers } = await supabase.from('users').select('user_id').eq('role', 'admin');
+    const adminTitle = status === 'pending' ? 'Approval needed' : 'New Booking';
+    const adminBody = `${req.user.name} booked ${room.name} for ${slotInfo}. Status: ${status}.`;
+    for (const a of approvers || []) {
+      if (a.user_id !== req.user.user_id) {
+        await notify(a.user_id, adminTitle, adminBody);
       }
     }
     res.json(data);

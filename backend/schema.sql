@@ -15,7 +15,7 @@ create table if not exists public.users (
   user_id        text primary key,
   email          text unique not null,
   name           text not null,
-  role           text not null default 'employee' check (role in ('employee','hr','admin')),
+  role           text not null default 'employee' check (role in ('employee','hr','admin', 'customer')),
   password_hash  text,
   auth_provider  text not null default 'local',
   picture        text,

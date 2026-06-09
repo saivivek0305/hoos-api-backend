@@ -45,7 +45,7 @@ npm install
 npm start
 ```
 
-Server is now live on `http://localhost:5000` with all routes under `/api/*`.
+Server is now live on `http://10.0.2.2:5000` with all routes under `/api/*`.
 
 ### 4. Point the Expo app at this backend
 

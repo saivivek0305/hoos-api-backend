@@ -6,7 +6,7 @@ const { Client } = require('pg');
 
 const PASSWORD = process.env.SUPABASE_DB_PASSWORD || process.argv[2];
 if (!PASSWORD) {
-  console.error('Usage: node scripts/init-db.js <DB_PASSWORD>  (or set SUPABASE_DB_PASSWORD)');
+  console.error('Usage: node scripts/init-db.js 852963741qwertyuioop  ');
   process.exit(1);
 }
 
